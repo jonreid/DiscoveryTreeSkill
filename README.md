@@ -45,19 +45,42 @@ Also note that we don’t need to do a complete breakdown of subtasks we haven�
 - [Product Mapping and Discovery Trees](https://www.fastagile.io/method/product-mapping-and-discovery-trees) from FAST agile
 - [Working with Discovery Trees](https://www.industriallogic.com/blog/discovery-trees/) by Steve Kuo
 
+## Installation
+
+Using the [skills CLI](https://github.com/vercel-labs/skills), which works with Claude Code, Codex, Cursor, and other agents:
+
+```
+npx skills add jonreid/DiscoveryTreeSkill
+```
+
+This installs into your current project. Add `-g` to make it available across all projects.
+
+Or clone this repo and symlink the skill into your agent’s skills folder. For Claude Code:
+
+```
+git clone https://github.com/jonreid/DiscoveryTreeSkill.git
+ln -s "$PWD/DiscoveryTreeSkill/skills/discovery-tree" ~/.claude/skills/discovery-tree
+```
+
+Update with `git pull`.
+
 ## STARTER_CHARACTER
 
-This skill defines a `STARTER_CHARACTER = [emoji]` at the top. This is a visual indicator that your AI tool has loaded the skill and is following its instructions.
+This skill defines a `STARTER_CHARACTER = [emoji]` at the top. On every reply, it shows that your AI tool is still following the skill’s instructions.
 
 To activate this, add the following to your global AGENTS.md or CLAUDE.md:
 ```
-Always start replies with STARTER_SYMBOL
-Default STARTER_SYMBOL: 🍀
+Always start replies with STARTER_CHARACTER + space (default: 🍀). Stack other markers after it, never replace it:
+- Running skill's STARTER_CHARACTER: from invocation through the reply reporting its task done
 ```
 
-Pick any default emoji you like — it confirms your tool is reading your ground rules. When a skill activates, its emoji replaces the original starter character until it’s done using that skill.
+Pick any default emoji you like — it confirms your tool is reading your ground rules. When a skill activates, its emoji appears after the default starter character until it’s done using that skill.
 
-Without this line in your global AGENTS.md or CLAUDE.md, the `STARTER_CHARACTER` line might have unpredictable behavior.
+Without this line in your global AGENTS.md or CLAUDE.md, you lose that ongoing sign that your agent is still following the skill.
+
+## See Also
+
+- [TDD Skill](https://github.com/jonreid/TDDSkill): Keep your agent from jumping straight to code. It plans the test order, predicts each failure, and moves through red, green, and refactor in small steps, stopping when something surprises it.
 
 ## About the Author
 
