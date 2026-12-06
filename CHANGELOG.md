@@ -1,3 +1,11 @@
+NEXT RELEASE
+------------
+
+- Load side notes only when needed, to save tokens.
+- Fix: completed tasks use `completed` class.
+- Make parent auto-complete explicit, so it's reliable.
+- Re-display tree after every change.
+
 Version 1.2
 ------------
 
