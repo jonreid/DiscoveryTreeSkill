@@ -1,24 +1,44 @@
 # Side Notes
 
-A side note is a free-floating box not connected to tree: reminders, open questions, or context that isn't a task. Add one only when user requests it.
+A side note is a box with no visible link to tree: reminders, open questions, or context that isn't a task. Add one only when user requests it.
+
+Two kinds:
+- **Task note:** about one task below root node
+- **Free note:** about root node or no task
+
+`a ~~~ b` is an invisible link that puts `b` one level below `a`. Notes use it as their **anchor**.
 
 ## List
 
-Read-only: report id and label of each `notes`-classed node.
+Report id, label, and kind of each `notes`-classed node, plus task for each task note. Leave file unchanged.
 
 ## Add
 
-If user gave no note text, ask "What should the side note say?" and wait for the answer. Note text always comes from user.
+Note text always comes from user. If user gave none, ask "What should the side note say?" and wait for the answer.
 
-- Declare node with next unused id, e.g. `note-1["Check API rate limits"]`
+If user didn't say which task the note is about, ask "Which task is this note about, if any?" No task means free note.
+
+- Declare node with next unused id, e.g. `note-1["Check API rate limits"]`, after legend block and before `classDef` block
 - Apply `notes` class: `class note-1 notes`
-- Place side notes after legend block and before `classDef` block
-- Lay out per note count (below)
+- Anchor per kind (below)
 
-## Layout
+## Task note
 
-- **1 note:** loose, anchored near a node with an invisible link: `parent-node ~~~ note-1`. No subgraph.
-- **2+ notes:** every note goes in an invisible row subgraph, max 5 per row. Once a second note is added, move the first into a row and drop its anchor link: competing invisible links fight Mermaid's layout.
+Anchor from the task's parent, so note lands on the task's level. Put the anchor right after the task's own edge line:
+
+```
+task-parent --> task-a["Task A"]
+task-parent ~~~ note-1
+```
+
+Declaration order hints that note lands to the task's right; Mermaid may still move it.
+
+When the task moves, move the anchor with it: re-anchor from the task's new parent, right after the task's new edge line.
+
+## Free notes
+
+- **1 free note:** anchor from root node, e.g. `root-node ~~~ note-1`
+- **2+ free notes:** each free note sits in an invisible row subgraph, max 5 per row, linked only by row chains. When a second free note arrives, move the first into a row and delete its anchor: competing invisible links fight Mermaid's layout.
 
 Row subgraph rules:
 - `direction LR` and blank label, e.g. `subgraph note-row-1[" "]`
@@ -27,7 +47,7 @@ Row subgraph rules:
 - Hide each row's border: `style note-row-1 fill:none,stroke:none`
 - Close each subgraph with `end`
 
-Example (6 notes → row of 5, then row of 1):
+Example (6 free notes → row of 5, then row of 1):
 
 ```
 subgraph note-row-1[" "]
@@ -45,11 +65,11 @@ style note-row-2 fill:none,stroke:none
 
 ## Edit
 
-Change only the label text in node declaration (e.g. `note-1["New text"]`). Id and `class` line stay as they are.
+Change label text in node declaration (e.g. `note-1["New text"]`). Id and `class` line stay as they are.
 
 ## Remove
 
 - Delete its node declaration and its `class note-N notes` line.
-- Splice it out of `~~~` chain so remaining notes stay linked (removing `note-3` from `note-2 ~~~ note-3 ~~~ note-4` leaves `note-2 ~~~ note-4`).
+- Task note: delete its anchor.
+- Free note: splice it out of `~~~` chain so remaining notes stay linked (removing `note-3` from `note-2 ~~~ note-3 ~~~ note-4` leaves `note-2 ~~~ note-4`). Then re-balance: pull first note of each later row up to fill gap, so every row but the last holds 5. If one free note remains, return it to a root anchor. Delete any empty subgraph with its `style` and chaining lines.
 - Keep ids stable: leave gaps, so diffs stay small.
-- Re-balance: pull first note of each later row up to fill gap, so every row but the last holds 5. If one note remains, return it to loose anchored layout. Delete any empty subgraph with its `style` and chaining lines.
